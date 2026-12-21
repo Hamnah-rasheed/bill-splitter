@@ -1,25 +1,45 @@
-"""Lab 2 exercises E1 to E4."""
+
 from decimal import Decimal
 
-from bill_splitter import add_tip, to_money
-
+# E1
 print("E1")
-print("7 / 2        =", 7 / 2)
-print("7 // 2       =", 7 // 2)
-print("-7 // 2      =", -7 // 2)
-print("7 % 3        =", 7 % 3)
-print("divmod(17,5) =", divmod(17, 5))
-print("2 ** 100     =", 2 ** 100)
+print(7 / 2)
+print(7 // 2)
+print(-7 // 2)
+print(7 % 3)
+print(divmod(17, 5))
+print(2 ** 100)
 
+
+# E2
 print("\nE2")
-share = round(100 / 3, 2)
-paid = share * 3
-print(f"Each pays {share}, together {paid:.2f}, missing {100 - paid:.2f}")
 
+bill = 100
+people = 3
+share = bill / people
+
+for i in range(people):
+    print(round(share, 2))
+
+total = round(share, 2) * people
+print("Total paid:", total)
+print("Missing paisa:", round(bill - total, 2))
+
+
+# E3
 print("\nE3")
-taxed = to_money(Decimal("1000") * Decimal("1.16"))
-print("Tax then 10% tip: Rs", add_tip(taxed, "10"))
 
+bill = Decimal("1000")
+tax = bill * Decimal("16") / 100
+bill_after_tax = bill + tax
+tip = bill_after_tax * Decimal("10") / 100
+final_bill = bill_after_tax + tip
+
+print("Final bill:", final_bill.quantize(Decimal("0.01")))
+
+
+# E4
 print("\nE4")
+
 print(Decimal(0.1))
 print(Decimal("0.1"))
