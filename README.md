@@ -1,10 +1,5 @@
 # bill-splitter
 
-OSSD (CS356) Lab 2: a restaurant bill splitter that is exact to the paisa.
-
-Run with `python bill_splitter.py`, `python memory_explorer.py` or `python exercises.py`.
-Predictions are written as comments in `memory_explorer.py`.
-
 ## Exercise answers
 
 **E1**
