@@ -1,65 +1,89 @@
-"""Lab 2, Part B: split a restaurant bill exactly."""
-from decimal import ROUND_HALF_UP, Decimal
+
+from decimal import Decimal, ROUND_HALF_UP
 from fractions import Fraction
 
 PAISA = Decimal("0.01")
 
 
+# TODO 1: Round money and calculate tip
+
 def to_money(value):
-    """Round a value to 2 decimal places, halves going up."""
-    return Decimal(value).quantize(PAISA, rounding=ROUND_HALF_UP)
+    return Decimal(str(value)).quantize(
+        PAISA, rounding=ROUND_HALF_UP
+    )
 
 
-# TODO 1: add the tip
 def add_tip(bill, tip_percent):
-    tip = Decimal(tip_percent) / 100
+    tip = Decimal(str(tip_percent)) / 100
     return to_money(bill * (1 + tip))
 
 
-# TODO 2 and 3: split equally in whole paisa
+# TODO 2 and 3: Split bill equally
+
 def split_equally(total, people):
-    if people < 1:
-        raise ValueError("There must be at least 1 person")
+    if people <= 0:
+        raise ValueError("People must be greater than zero")
+
+    total = to_money(total)
     paisa = int(total * 100)
-    each, leftover = divmod(paisa, people)
+
+    share, leftover = divmod(paisa, people)
+
     shares = []
+
     for i in range(people):
-        extra = 1 if i < leftover else 0
-        shares.append(to_money(Decimal(each + extra) / 100))
+        amount = share
+
+        if i < leftover:
+            amount += 1
+
+        shares.append(Decimal(amount) / 100)
+
+    assert sum(shares) == total
+
     return shares
 
 
-# TODO 4 and 5: uneven split with Fraction
+# TODO 4 and 5: Split bill using fractions
+
 def split_by_fractions(total, fractions):
+    total = to_money(total)
+
     parts = [Fraction(f) for f in fractions]
+
     if sum(parts) != 1:
         raise ValueError("Parts must add up to 1")
-    shares = [to_money(total * p.numerator / p.denominator) for p in parts]
-    shares[-1] += total - sum(shares)  # last person absorbs rounding
+
+    shares = []
+
+    for p in parts:
+        amount = total * Decimal(p.numerator) / Decimal(p.denominator)
+        shares.append(to_money(amount))
+
+    shares[-1] += total - sum(shares)
+
+    assert sum(shares) == total
+
     return shares
 
 
-def main():
-    print("0.1 + 0.2 =", 0.1 + 0.2)
-    print("0.1 + 0.2 == 0.3 ?", 0.1 + 0.2 == 0.3)
-    print()
-
-    bill = to_money(input("Bill amount (Rs): "))
-    tip_percent = input("Tip percent (e.g. 10): ")
-    people = int(input("How many friends? "))
-
-    total = add_tip(bill, tip_percent)
-    print(f"\nTotal with tip: Rs {total}")
-    shares = split_equally(total, people)
-    for number, share in enumerate(shares, start=1):
-        print(f"  Friend {number} pays Rs {share}")
-    print(f"Check: shares add up to Rs {sum(shares)}")
-
-    print("\nUneven split example (1/2, 1/3, 1/6):")
-    fractions = ["1/2", "1/3", "1/6"]
-    for part, share in zip(fractions, split_by_fractions(total, fractions)):
-        print(f"   {part} -> Rs {share}")
-
+# Testing
 
 if __name__ == "__main__":
-    main()
+
+    print("Money:", to_money("25.678"))
+
+    print("Bill with tip:", add_tip(Decimal("1000"), "10"))
+
+    print("Equal split:", split_equally(Decimal("100"), 3))
+
+    print("Fraction split:",
+          split_by_fractions(Decimal("1100"), ["1/2", "1/3", "1/6"]))
+
+    print("Another split:",
+          split_by_fractions(Decimal("100"), ["1/2", "1/4", "1/4"]))
+
+    try:
+        print(split_by_fractions(Decimal("100"), ["1/2", "1/4", "1/3"]))
+    except ValueError as e:
+        print("Error:", e)
